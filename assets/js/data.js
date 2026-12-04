@@ -8,7 +8,7 @@
   var NEWS_COLLECTION = "news";
   var APPLICATIONS_COLLECTION = "applications";
   var DEFAULT_SITE_DATA = {
-    profileVersion: 13,
+    profileVersion: 14,
     academyName: "VISION EDUCATION ACADEMY",
     tagline: "Coaching for Entrance Success",
     heroTitle: "Build your future with guided preparation.",
@@ -34,7 +34,8 @@
       { id: "marquee_default_011", name: "WhatsApp Image 2026-08-11 at 7.42.44 AM.jpeg", src: "assets/images/WhatsApp Image 2026-08-11 at 7.42.44 AM.jpeg" },
       { id: "marquee_added_20261016", name: "WhatsApp Image 2026-10-16 at 3.29.56 PM.jpeg", src: "assets/images/WhatsApp Image 2026-10-16 at 3.29.56 PM.jpeg" },
       { id: "marquee_added_20261023", name: "WhatsApp Image 2026-10-23 at 10.40.56 PM.jpeg", src: "assets/images/WhatsApp Image 2026-10-23 at 10.40.56 PM.jpeg" },
-      { id: "marquee_added_20261105", name: "WhatsApp Image 2026-11-05 at 11.18.55 PM.jpeg", src: "assets/images/WhatsApp Image 2026-11-05 at 11.18.55 PM.jpeg" }
+      { id: "marquee_added_20261105", name: "WhatsApp Image 2026-11-05 at 11.18.55 PM.jpeg", src: "assets/images/WhatsApp Image 2026-11-05 at 11.18.55 PM.jpeg" },
+      { id: "marquee_added_20261203", name: "WhatsApp Image 2026-12-03 at 11.33.27 AM (1).jpeg", src: "assets/images/WhatsApp Image 2026-12-03 at 11.33.27 AM (1).jpeg" }
     ],
     instagramPosts: [
       { id: "ig_default_001", url: "https://www.instagram.com/p/DVfjAxWgcoH/" }
@@ -255,12 +256,18 @@
         result[item.src] = true;
         return result;
       }, {});
-      defaults.marqueeImages.slice(-3).forEach(function (item) {
+      defaults.marqueeImages.slice(-4, -1).forEach(function (item) {
         if (!knownSources[item.src]) {
           marqueeImages.push(item);
           knownSources[item.src] = true;
         }
       });
+    }
+    if (profileVersion < 14) {
+      var latestDefaultImage = defaults.marqueeImages[defaults.marqueeImages.length - 1];
+      if (latestDefaultImage && !marqueeImages.some(function (item) { return item.src === latestDefaultImage.src; })) {
+        marqueeImages.push(latestDefaultImage);
+      }
     }
     return {
       profileVersion: profileVersion,
@@ -743,18 +750,22 @@
       return true;
     }
     var siteData = getSiteData();
-    if (Number(siteData.profileVersion || 0) < 13) {
+    if (Number(siteData.profileVersion || 0) < 14) {
       var knownSources = siteData.marqueeImages.reduce(function (result, item) {
         result[item.src] = true;
         return result;
       }, {});
-      DEFAULT_SITE_DATA.marqueeImages.slice(-3).forEach(function (item) {
+      DEFAULT_SITE_DATA.marqueeImages.slice(-4, -1).forEach(function (item) {
         if (!knownSources[item.src]) {
           siteData.marqueeImages.push(item);
           knownSources[item.src] = true;
         }
       });
-      siteData.profileVersion = 13;
+      var latestDefaultImage = DEFAULT_SITE_DATA.marqueeImages[DEFAULT_SITE_DATA.marqueeImages.length - 1];
+      if (latestDefaultImage && !knownSources[latestDefaultImage.src]) {
+        siteData.marqueeImages.push(latestDefaultImage);
+      }
+      siteData.profileVersion = 14;
       await saveSiteData(siteData);
       return true;
     }
